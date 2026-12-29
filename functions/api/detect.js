@@ -40,8 +40,12 @@ export async function onRequestPost({ request, env }) {
     }
 
     // Check required server-side settings.
-    if (!env.DB || !env.RATE_LIMIT_SALT ||
-        !env.SIGHTENGINE_API_USER || !env.SIGHTENGINE_API_SECRET) {
+    if (
+      !env.DB ||
+      !env.RATE_LIMIT_SALT ||
+      !env.SIGHTENGINE_API_USER ||
+      !env.SIGHTENGINE_API_SECRET
+    ) {
       throw new Error("Server configuration is incomplete.");
     }
 
@@ -136,7 +140,8 @@ export async function onRequestPost({ request, env }) {
 
     return Response.json({
       success: true,
-      ai_generated: score
+      ai_generated: score,
+      remaining_checks: 2 - reservation.count
     });
 
   } catch (error) {
