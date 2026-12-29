@@ -1,3 +1,6 @@
+
+import { hasValidCaptchaSession } from "../_captcha.js";
+
 async function getVisitorUsage(request, env) {
   if (!env.DB || !env.RATE_LIMIT_SALT) {
     throw new Error("Database configuration is incomplete.");
@@ -73,6 +76,20 @@ export async function onRequestPost({ request, env }) {
   let ipHash;
 
   try {
+    // CAPTCHA session must be valid before image analysis.
+    const captchaValid = await hasValidCaptchaSession(request, env);
+
+    if (!captchaValid) {
+      return Response.json(
+        {
+          success: false,
+          captcha_required: true,
+          error: "Please complete the CAPTCHA verification."
+        },
+        { status: 403 }
+      );
+    }
+
     const form = await request.formData();
     const file =
       form.get("image") ||
@@ -109,9 +126,11 @@ export async function onRequestPost({ request, env }) {
       throw new Error("Server configuration is incomplete.");
     }
 
-    const remaining = await getVisitorUsage(request, env);
-
     const ip = request.headers.get("CF-Connecting-IP");
+
+    if (!ip) {
+      throw new Error("Visitor IP is unavailable.");
+    }
 
     const key = await crypto.subtle.importKey(
       "raw",
@@ -198,7 +217,7 @@ export async function onRequestPost({ request, env }) {
       remaining_checks: 2 - reservation.count
     });
 
-  } catch (error) {
+  } catch {
     if (reserved && day && ipHash && env.DB) {
       try {
         await env.DB.prepare(`
