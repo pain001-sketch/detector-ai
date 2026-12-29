@@ -1,71 +1,164 @@
 
 export async function onRequestPost({ request, env }) {
-  const headers = {
-    "Content-Type": "application/json",
-    "Cache-Control": "no-store"
-  };
-
-  const json = (data, status = 200) =>
-    new Response(JSON.stringify(data), { status, headers });
+  let reserved = false;
+  let day;
+  let ipHash;
 
   try {
-    if (!env.SIGHTENGINE_API_USER || !env.SIGHTENGINE_API_SECRET) {
-      return json({ error: "Detection service is not configured." }, 500);
-    }
-
-    const contentType = request.headers.get("content-type") || "";
-    if (!contentType.includes("multipart/form-data")) {
-      return json({ error: "Please upload an image." }, 400);
-    }
-
+    // Validate the uploaded image.
     const form = await request.formData();
-    const file = form.get("image");
+    const file =
+      form.get("image") ||
+      form.get("file") ||
+      form.get("media");
 
-    if (!file || typeof file === "string" || typeof file.arrayBuffer !== "function") {
-      return json({ error: "No image was provided." }, 400);
+    if (!file || typeof file.arrayBuffer !== "function") {
+      return Response.json(
+        { success: false, error: "Please upload an image." },
+        { status: 400 }
+      );
     }
 
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+    ];
 
     if (!allowedTypes.includes(file.type)) {
-      return json({ error: "Only JPG, PNG and WEBP images are supported." }, 400);
+      return Response.json(
+        { success: false, error: "Only JPG, PNG and WEBP images are supported." },
+        { status: 400 }
+      );
     }
 
-    if (file.size === 0 || file.size > 10 * 1024 * 1024) {
-      return json({ error: "Image must be between 1 byte and 10 MB." }, 400);
+    if (file.size > 10 * 1024 * 1024) {
+      return Response.json(
+        { success: false, error: "The image must be smaller than 10 MB." },
+        { status: 400 }
+      );
     }
 
-    const apiForm = new FormData();
-    apiForm.append("media", file, "upload");
-    apiForm.append("models", "genai");
-    apiForm.append("api_user", env.SIGHTENGINE_API_USER);
-    apiForm.append("api_secret", env.SIGHTENGINE_API_SECRET);
+    // Check required server-side settings.
+    if (!env.DB || !env.RATE_LIMIT_SALT ||
+        !env.SIGHTENGINE_API_USER || !env.SIGHTENGINE_API_SECRET) {
+      throw new Error("Server configuration is incomplete.");
+    }
+
+    // Get the visitor's IP from Cloudflare.
+    const ip = request.headers.get("CF-Connecting-IP");
+
+    if (!ip) {
+      throw new Error("Visitor IP is unavailable.");
+    }
+
+    // Create a one-way HMAC hash. Never store the raw IP.
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(env.RATE_LIMIT_SALT),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["sign"]
+    );
+
+    const signature = await crypto.subtle.sign(
+      "HMAC",
+      key,
+      new TextEncoder().encode(ip)
+    );
+
+    ipHash = Array.from(new Uint8Array(signature))
+      .map(b => b.toString(16).padStart(2, "0"))
+      .join("");
+
+    // Use the Romanian calendar day.
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Europe/Bucharest",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).formatToParts(new Date());
+
+    const dateParts = Object.fromEntries(
+      parts.map(part => [part.type, part.value])
+    );
+
+    day = `${dateParts.year}-${dateParts.month}-${dateParts.day}`;
+
+    // Atomically reserve one of the two daily checks.
+    const reservation = await env.DB.prepare(`
+      INSERT INTO daily_usage (day, ip_hash, count)
+      VALUES (?, ?, 1)
+      ON CONFLICT(day, ip_hash)
+      DO UPDATE SET count = count + 1
+      WHERE count < 2
+      RETURNING count
+    `).bind(day, ipHash).first();
+
+    if (!reservation) {
+      return Response.json(
+        {
+          success: false,
+          error: "You have used your two free checks for today. Please try again tomorrow."
+        },
+        { status: 429 }
+      );
+    }
+
+    reserved = true;
+
+    // Send the image to Sightengine for analysis.
+    const sightForm = new FormData();
+    sightForm.append("media", file, file.name || "upload");
+    sightForm.append("models", "genai");
+    sightForm.append("api_user", env.SIGHTENGINE_API_USER);
+    sightForm.append("api_secret", env.SIGHTENGINE_API_SECRET);
 
     const response = await fetch(
       "https://api.sightengine.com/1.0/check.json",
       {
         method: "POST",
-        body: apiForm
+        body: sightForm
       }
     );
 
-    if (!response.ok) {
-      return json({ error: "The detection provider could not process this image." }, 502);
-    }
-
     const result = await response.json();
 
-    if (result.status !== "success" ||
-        typeof result.type?.ai_generated !== "number") {
-      return json({ error: "The detection provider returned an invalid result." }, 502);
+    if (!response.ok || result.status !== "success") {
+      throw new Error("Image analysis provider failed.");
     }
 
-    return json({
+    const score = Number(result.type?.ai_generated);
+
+    if (!Number.isFinite(score)) {
+      throw new Error("The image analysis returned an invalid score.");
+    }
+
+    return Response.json({
       success: true,
-      ai_generated: result.type.ai_generated
+      ai_generated: score
     });
 
-  } catch {
-    return json({ error: "Something went wrong while analyzing the image." }, 500);
+  } catch (error) {
+    // Return the reserved check if analysis failed.
+    if (reserved && day && ipHash && env.DB) {
+      try {
+        await env.DB.prepare(`
+          UPDATE daily_usage
+          SET count = count - 1
+          WHERE day = ? AND ip_hash = ? AND count > 0
+        `).bind(day, ipHash).run();
+      } catch {
+        // Keep the original error response.
+      }
+    }
+
+    return Response.json(
+      {
+        success: false,
+        error: "The image could not be analyzed. Please try again."
+      },
+      { status: 500 }
+    );
   }
 }
