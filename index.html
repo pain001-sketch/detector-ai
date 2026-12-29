@@ -33,7 +33,12 @@ input[type=file]{display:none}
 #captchaTitle{font-size:14px;margin:0 0 8px}
 #captchaText{font-size:12px;color:#9ba8bd;line-height:1.5;margin:0 0 14px}
 #captchaWidget{min-height:65px;display:flex;justify-content:center;align-items:center}
-#creditInput{width:100%;padding:13px;background:#080f1d;color:white;border:1px solid #34466d;border-radius:7px;font-size:14px;margin:12px 0}
+#paidCodeSection{display:none;margin-top:16px}
+#creditLabel{display:block;color:#9db2ff;font-size:13px;font-weight:600;cursor:pointer;list-style:none;padding:10px 0}
+#creditLabel::-webkit-details-marker{display:none}
+#creditLabel::after{content:"＋";float:right;color:#9db2ff}
+#paidCodeSection[open] #creditLabel::after{content:"−"}
+#creditInput{width:100%;padding:13px;background:#080f1d;color:white;border:1px solid #34466d;border-radius:7px;font-size:14px;margin:8px 0 12px}
 #creditInput:focus{outline:2px solid #718cff}
 #creditBalance{display:none;margin-top:12px;padding:12px;background:#172b35;border:1px solid #315d58;border-radius:8px;color:#a9e3ce;font-size:13px}
 #result{display:none;margin-top:20px;padding:20px;text-align:center;background:#182238;border:1px solid #34466d;border-radius:9px}
@@ -101,8 +106,10 @@ footer p{line-height:1.6}
     <img id="preview" alt="Image preview">
     <p id="fileName"></p>
 
-    <label for="creditInput" id="creditLabel" class="small">Have a paid credit code? Enter it here (optional).</label>
-    <input id="creditInput" type="text" maxlength="100" autocomplete="off" placeholder="Enter your credit code">
+    <details id="paidCodeSection">
+      <summary id="creditLabel">Have a paid credit code? Enter it here (optional).</summary>
+      <input id="creditInput" type="text" maxlength="100" autocomplete="off" placeholder="Enter your credit code">
+    </details>
 
     <button id="analyze" type="button" disabled>Analyze image</button>
     <p id="message" aria-live="polite">Select an image to begin.</p>
@@ -181,6 +188,7 @@ const contactResult=document.getElementById("contactResult");
 const contactEmail=document.getElementById("contactEmail");
 const creditInput=document.getElementById("creditInput");
 const creditBalance=document.getElementById("creditBalance");
+const paidCodeSection=document.getElementById("paidCodeSection");
 const paymentMessage=document.getElementById("paymentMessage");
 
 const SITE_KEY="0x4AAAAAAHIMTPr6oB6V32cn";
@@ -338,12 +346,21 @@ function updateRemaining(count){
   if(typeof count!=="number"||!Number.isInteger(count)||count<0||count>2)return false;
   remainingChecks=count;
   remainingDisplay.textContent=count===0?t().none:t().available(count);
+
+  // Show the paid-code dropdown only when no free checks remain.
+  paidCodeSection.style.display=count===0?"block":"none";
+
+  // Close the dropdown again if free checks become available.
+  if(count>0)paidCodeSection.open=false;
+
   analyze.disabled=!selectedFile||isAnalyzing;
   return true;
 }
 
 async function refreshRemainingChecks(){
   remainingDisplay.textContent=t().loading;
+  paidCodeSection.style.display="none";
+
   try{
     const response=await fetch("/api/detect",{method:"GET",cache:"no-store"});
     const data=await response.json();
@@ -352,6 +369,7 @@ async function refreshRemainingChecks(){
     }
   }catch(error){
     remainingChecks=null;
+    paidCodeSection.style.display="none";
     analyze.disabled=true;
     remainingDisplay.textContent="—";
     message.textContent=t().usageError;
