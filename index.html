@@ -51,14 +51,7 @@ input[type=file]{display:none}
 #technical{margin-top:18px;text-align:left;border-top:1px solid #34466d;padding-top:14px}
 #technical summary{color:#9db2ff;font-size:13px;font-weight:700;cursor:pointer}
 #technical p{color:#aab4c7;font-size:13px;line-height:1.7;margin:12px 0 0}
-.package-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-.package{background:#18243a;border:1px solid #34466d;border-radius:9px;padding:16px;text-align:left}
-.package strong{display:block;color:#e5eaff;font-size:19px;margin-bottom:5px}
-.package p{color:#9ba8bd;font-size:12px;line-height:1.5;margin:5px 0 13px}
-.package button{width:100%;background:#718cff;color:#081020;border:0;border-radius:7px;padding:11px;font-size:13px}
-.donation-grid{display:flex;gap:10px;margin-top:15px}
-.donation-grid button{flex:1;background:#182744;color:#c5d2f2;border:1px solid #3a4f79;border-radius:7px;padding:12px 8px}
-#paymentMessage{display:none;margin-top:15px;padding:13px;border-radius:8px;background:#172b35;color:#a9e3ce;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+#paymentMessage{display:none;margin:12px auto 0;max-width:420px;padding:10px;border-radius:7px;background:#111a2b;border:1px solid #263653;color:#a9e3ce;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
 #purchasedCode{display:block;margin:10px 0;padding:12px;background:#080f1d;border:1px solid #34466d;border-radius:7px;color:#b9c7ff;font-family:monospace;font-size:14px;overflow-wrap:anywhere}
 #copyCode{background:#718cff;color:#081020;border:0;border-radius:7px;padding:10px 13px;margin-top:7px}
 #contactSection{margin-top:15px;padding-top:20px;border-top:1px solid #263653}
@@ -70,11 +63,16 @@ input[type=file]{display:none}
 #contactEmail{color:#9db2ff;text-decoration:none}
 footer{text-align:center;padding:25px 15px;color:#77849b;font-size:12px;border-top:1px solid #202a3c;margin-top:45px}
 footer p{line-height:1.6}
+.donation-area{margin:15px auto 0}
+#donateText{margin:0 0 10px;color:#8996ad;font-size:12px}
+.donation-grid{display:flex;justify-content:center;gap:8px}
+.donation-grid button{background:transparent;color:#8996ad;border:1px solid #29364d;border-radius:6px;padding:7px 13px;font-size:11px;font-weight:600;transition:background .2s,border-color .2s,color .2s}
+.donation-grid button:hover{background:#182238;border-color:#536991;color:#dce4f4}
+#footerNote{font-size:11px;color:#65728a;margin:12px 0 0}
 @media(max-width:600px){
  header{padding:18px 5%}
  main{margin:40px auto}
  .upload-box,.panel{padding:20px}
- .package-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -104,7 +102,7 @@ footer p{line-height:1.6}
     <p id="fileName"></p>
 
     <label for="creditInput" id="creditLabel" class="small">Have a paid credit code? Enter it here (optional).</label>
-    <input id="creditInput" type="text" maxlength="100" autocomplete="off" placeholder="DAI-XXXX-XXXX-XXXX-XXXX-XXXXXXXX">
+    <input id="creditInput" type="text" maxlength="100" autocomplete="off" placeholder="Enter your credit code">
 
     <button id="analyze" type="button" disabled>Analyze image</button>
     <p id="message" aria-live="polite">Select an image to begin.</p>
@@ -149,37 +147,22 @@ footer p{line-height:1.6}
       </div>
     </section>
   </section>
-
-  <section class="panel" id="creditsSection">
-    <h3 id="creditsTitle">Need more image checks?</h3>
-    <p class="small" id="creditsDescription">Purchase extra checks. No account or registration required. Save your code after checkout.</p>
-
-    <div class="package-grid">
-      <div class="package">
-        <strong id="smallPackagePrice">€2.49</strong>
-        <p id="smallPackageText">10 additional image checks</p>
-        <button type="button" id="buySmall">Buy 10 checks</button>
-      </div>
-      <div class="package">
-        <strong id="largePackagePrice">€4.99</strong>
-        <p id="largePackageText">25 additional image checks</p>
-        <button type="button" id="buyLarge">Buy 25 checks</button>
-      </div>
-    </div>
-
-    <div id="paymentMessage" aria-live="polite"></div>
-  </section>
 </main>
 
 <footer>
   <p id="footer">Detector AI · Results are estimates, not guarantees.</p>
-  <p id="donateText">Support this project</p>
-  <div class="donation-grid">
-    <button type="button" data-donation="3">Donate €3</button>
-    <button type="button" data-donation="5">Donate €5</button>
-    <button type="button" data-donation="10">Donate €10</button>
+
+  <div class="donation-area">
+    <p id="donateText">Support this project</p>
+    <div class="donation-grid">
+      <button type="button" data-donation="3">Donate €3</button>
+      <button type="button" data-donation="5">Donate €5</button>
+      <button type="button" data-donation="10">Donate €10</button>
+    </div>
+    <p id="footerNote">Thank you for supporting Detector AI.</p>
   </div>
-  <p id="footerNote">Thank you for supporting Detector AI.</p>
+
+  <div id="paymentMessage" aria-live="polite"></div>
 </footer>
 
 <script>
@@ -264,12 +247,6 @@ contactWait:"Checking verification...",
 contactError:"Could not retrieve the contact address. Please try again.",
 creditLabel:"Have a paid credit code? Enter it here (optional).",
 creditPlaceholder:"Enter your credit code",
-creditsTitle:"Need more image checks?",
-creditsDescription:"Purchase extra checks. No account or registration required. Save your code after checkout.",
-smallPackageText:"10 additional image checks",
-largePackageText:"25 additional image checks",
-buySmall:"Buy 10 checks",
-buyLarge:"Buy 25 checks",
 buying:"Opening secure checkout...",
 paymentError:"Could not start checkout. Please try again.",
 paidSuccess:"Payment confirmed! Your credit code is:",
@@ -336,12 +313,6 @@ contactWait:"Se verifică...",
 contactError:"Adresa de contact nu a putut fi afișată. Încearcă din nou.",
 creditLabel:"Ai un cod de credit? Introdu-l aici (opțional).",
 creditPlaceholder:"Introdu codul de credit",
-creditsTitle:"Ai nevoie de mai multe verificări?",
-creditsDescription:"Cumpără verificări suplimentare. Nu este necesar un cont. Păstrează codul primit după plată.",
-smallPackageText:"10 verificări suplimentare",
-largePackageText:"25 de verificări suplimentare",
-buySmall:"Cumpără 10 verificări",
-buyLarge:"Cumpără 25 de verificări",
 buying:"Se deschide pagina securizată de plată...",
 paymentError:"Plata nu a putut fi inițiată. Încearcă din nou.",
 paidSuccess:"Plată confirmată! Codul tău de credit este:",
@@ -434,12 +405,6 @@ function setLanguage(language){
   contactButton.textContent=text.contactButton;
   document.getElementById("creditLabel").textContent=text.creditLabel;
   creditInput.placeholder=text.creditPlaceholder;
-  document.getElementById("creditsTitle").textContent=text.creditsTitle;
-  document.getElementById("creditsDescription").textContent=text.creditsDescription;
-  document.getElementById("smallPackageText").textContent=text.smallPackageText;
-  document.getElementById("largePackageText").textContent=text.largePackageText;
-  document.getElementById("buySmall").textContent=text.buySmall;
-  document.getElementById("buyLarge").textContent=text.buyLarge;
   document.getElementById("donateText").textContent=text.donateText;
   document.getElementById("footerNote").textContent=text.footerNote;
   document.querySelectorAll("[data-donation]").forEach(button=>{
@@ -632,12 +597,11 @@ analyze.addEventListener("click",async()=>{
   }finally{
     isAnalyzing=false;
     analyze.textContent=t().analyze;
-    if(remainingChecks!==null)analyze.disabled=!selectedFile;
-    else analyze.disabled=!selectedFile;
+    analyze.disabled=!selectedFile;
   }
 });
 
-async function startCheckout(type,extra={}){
+async function startCheckout(amount){
   if(checkoutBusy)return;
   checkoutBusy=true;
   paymentMessage.style.display="block";
@@ -648,7 +612,7 @@ async function startCheckout(type,extra={}){
       method:"POST",
       headers:{"Content-Type":"application/json"},
       credentials:"same-origin",
-      body:JSON.stringify({type,...extra})
+      body:JSON.stringify({type:"donation",amount})
     });
     const data=await response.json();
     if(!response.ok||!data.success||typeof data.checkout_url!=="string"){
@@ -661,15 +625,9 @@ async function startCheckout(type,extra={}){
   }
 }
 
-document.getElementById("buySmall").addEventListener("click",()=>{
-  startCheckout("credits",{package:"small"});
-});
-document.getElementById("buyLarge").addEventListener("click",()=>{
-  startCheckout("credits",{package:"large"});
-});
 document.querySelectorAll("[data-donation]").forEach(button=>{
   button.addEventListener("click",()=>{
-    startCheckout("donation",{amount:button.dataset.donation});
+    startCheckout(button.dataset.donation);
   });
 });
 
