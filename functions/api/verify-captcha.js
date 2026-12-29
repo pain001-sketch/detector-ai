@@ -1,12 +1,34 @@
 
-import { createCaptchaCookie } from "../_captcha.js";
+import {
+  createCaptchaCookie,
+  hasValidCaptchaSession
+} from "../_captcha.js";
+
+const headers = {
+  "Content-Type": "application/json",
+  "Cache-Control": "no-store"
+};
+
+export async function onRequestGet({ request, env }) {
+  try {
+    const valid = await hasValidCaptchaSession(request, env);
+
+    return new Response(
+      JSON.stringify({
+        success: true,
+        verified: valid
+      }),
+      { status: 200, headers }
+    );
+  } catch {
+    return new Response(
+      JSON.stringify({ success: false, verified: false }),
+      { status: 500, headers }
+    );
+  }
+}
 
 export async function onRequestPost({ request, env }) {
-  const headers = {
-    "Content-Type": "application/json",
-    "Cache-Control": "no-store"
-  };
-
   try {
     if (!env.TURNSTILE_SECRET_KEY || !env.CAPTCHA_SESSION_SECRET) {
       return new Response(
