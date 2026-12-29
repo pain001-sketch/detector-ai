@@ -59,13 +59,6 @@ input[type=file]{display:none}
 #paymentMessage{display:none;margin:12px auto 0;max-width:420px;padding:10px;border-radius:7px;background:#111a2b;border:1px solid #263653;color:#a9e3ce;font-size:12px;line-height:1.6;overflow-wrap:anywhere}
 #purchasedCode{display:block;margin:10px 0;padding:12px;background:#080f1d;border:1px solid #34466d;border-radius:7px;color:#b9c7ff;font-family:monospace;font-size:14px;overflow-wrap:anywhere}
 #copyCode{background:#718cff;color:#081020;border:0;border-radius:7px;padding:10px 13px;margin-top:7px}
-#contactSection{margin-top:15px;padding-top:20px;border-top:1px solid #263653}
-#contactTitle{font-size:14px;margin:0 0 8px}
-#contactText{font-size:13px;color:#9ba8bd;line-height:1.5}
-#contactButton{background:#182744;color:#c5d2f2;border:1px solid #3a4f79;border-radius:7px;padding:11px 15px;font-size:13px}
-#contactButton:disabled{opacity:.6}
-#contactResult{display:none;margin-top:12px;font-size:13px;overflow-wrap:anywhere}
-#contactEmail{color:#9db2ff;text-decoration:none}
 footer{text-align:center;padding:25px 15px;color:#77849b;font-size:12px;border-top:1px solid #202a3c;margin-top:45px}
 footer p{line-height:1.6}
 .donation-area{margin:15px auto 0}
@@ -74,6 +67,12 @@ footer p{line-height:1.6}
 .donation-grid button{background:transparent;color:#8996ad;border:1px solid #29364d;border-radius:6px;padding:7px 13px;font-size:11px;font-weight:600;transition:background .2s,border-color .2s,color .2s}
 .donation-grid button:hover{background:#182238;border-color:#536991;color:#dce4f4}
 #footerNote{font-size:11px;color:#65728a;margin:12px 0 0}
+#contactArea{margin:17px auto 0}
+#contactButton{background:transparent;color:#77849b;border:0;padding:6px 10px;font-size:11px;font-weight:500}
+#contactButton:hover{color:#b9c7e2;text-decoration:underline}
+#contactButton:disabled{opacity:.6}
+#contactResult{display:none;margin-top:8px;font-size:12px;overflow-wrap:anywhere}
+#contactEmail{color:#9db2ff;text-decoration:none}
 @media(max-width:600px){
  header{padding:18px 5%}
  main{margin:40px auto}
@@ -144,15 +143,6 @@ footer p{line-height:1.6}
         <p id="technicalDescription"></p>
       </details>
     </section>
-
-    <section id="contactSection">
-      <h3 id="contactTitle">Contact</h3>
-      <p id="contactText">Need to get in touch with Detector AI?</p>
-      <button id="contactButton" type="button">Reveal contact email</button>
-      <div id="contactResult" aria-live="polite">
-        <a id="contactEmail" href="#"></a>
-      </div>
-    </section>
   </section>
 </main>
 
@@ -167,6 +157,13 @@ footer p{line-height:1.6}
       <button type="button" data-donation="10">Donate €10</button>
     </div>
     <p id="footerNote">Thank you for supporting Detector AI.</p>
+  </div>
+
+  <div id="contactArea">
+    <button id="contactButton" type="button">Contact</button>
+    <div id="contactResult" aria-live="polite">
+      <a id="contactEmail" href="#"></a>
+    </div>
   </div>
 
   <div id="paymentMessage" aria-live="polite"></div>
@@ -248,10 +245,8 @@ captchaText:"Please complete this verification to continue. You normally only ne
 captchaWait:"Checking your verification...",
 captchaError:"Verification failed. Please try again.",
 captchaUnavailable:"Security verification is unavailable. Please try again later.",
-contactTitle:"Contact",
-contactText:"Need to get in touch with Detector AI?",
-contactButton:"Reveal contact email",
-contactWait:"Checking verification...",
+contactButton:"Contact",
+contactWait:"Verifying...",
 contactError:"Could not retrieve the contact address. Please try again.",
 creditLabel:"Have a paid credit code? Enter it here (optional).",
 creditPlaceholder:"Enter your credit code",
@@ -314,9 +309,7 @@ captchaText:"Completează această verificare pentru a continua. În mod normal,
 captchaWait:"Se verifică...",
 captchaError:"Verificarea a eșuat. Încearcă din nou.",
 captchaUnavailable:"Verificarea de securitate nu este disponibilă momentan.",
-contactTitle:"Contact",
-contactText:"Dorești să contactezi Detector AI?",
-contactButton:"Afișează adresa de e-mail",
+contactButton:"Contact",
 contactWait:"Se verifică...",
 contactError:"Adresa de contact nu a putut fi afișată. Încearcă din nou.",
 creditLabel:"Ai un cod de credit? Introdu-l aici (opțional).",
@@ -346,13 +339,8 @@ function updateRemaining(count){
   if(typeof count!=="number"||!Number.isInteger(count)||count<0||count>2)return false;
   remainingChecks=count;
   remainingDisplay.textContent=count===0?t().none:t().available(count);
-
-  // Show the paid-code dropdown only when no free checks remain.
   paidCodeSection.style.display=count===0?"block":"none";
-
-  // Close the dropdown again if free checks become available.
   if(count>0)paidCodeSection.open=false;
-
   analyze.disabled=!selectedFile||isAnalyzing;
   return true;
 }
@@ -360,7 +348,6 @@ function updateRemaining(count){
 async function refreshRemainingChecks(){
   remainingDisplay.textContent=t().loading;
   paidCodeSection.style.display="none";
-
   try{
     const response=await fetch("/api/detect",{method:"GET",cache:"no-store"});
     const data=await response.json();
@@ -418,8 +405,6 @@ function setLanguage(language){
   document.getElementById("footer").textContent=text.footer;
   document.getElementById("captchaTitle").textContent=text.captchaTitle;
   document.getElementById("captchaText").textContent=text.captchaText;
-  document.getElementById("contactTitle").textContent=text.contactTitle;
-  document.getElementById("contactText").textContent=text.contactText;
   contactButton.textContent=text.contactButton;
   document.getElementById("creditLabel").textContent=text.creditLabel;
   creditInput.placeholder=text.creditPlaceholder;
@@ -718,7 +703,7 @@ function handlePaymentReturn(){
   }
 }
 
-// Contact address is requested only after CAPTCHA verification.
+// Contact address is revealed only after successful CAPTCHA verification.
 contactButton.addEventListener("click",async()=>{
   if(contactBusy)return;
   contactBusy=true;
@@ -741,11 +726,12 @@ contactButton.addEventListener("click",async()=>{
     contactResult.style.display="block";
     contactButton.style.display="none";
   }catch(error){
-    document.getElementById("contactText").textContent=error.message||t().contactError;
+    paymentMessage.style.display="block";
+    paymentMessage.textContent=error.message||t().contactError;
+    contactButton.textContent=t().contactButton;
   }finally{
     contactBusy=false;
     contactButton.disabled=false;
-    contactButton.textContent=t().contactButton;
   }
 });
 
