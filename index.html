@@ -9,21 +9,19 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:#080d18;color:#f4f6fb}
-header{display:flex;justify-content:space-between;align-items:center;padding:20px 7%;border-bottom:1px solid #202a3c}
-.logo{font-size:22px;font-weight:800}
-.logo span{color:#809aff}
+header{display:flex;justify-content:flex-end;align-items:center;padding:20px 7%;border-bottom:1px solid #202a3c}
 button,.upload-label{cursor:pointer;font-weight:700}
-button:disabled{cursor:not-allowed}
+button:disabled{cursor:not-allowed;opacity:.6}
 #language{background:#182238;color:white;border:1px solid #34466d;border-radius:7px;padding:9px 13px}
-main{width:min(620px,90%);margin:65px auto}
+main{width:min(620px,90%);margin:55px auto}
 h1{font-size:clamp(34px,6vw,48px);letter-spacing:-1.5px;margin:0 0 12px}
 h1 span{color:#809aff}
 .subtitle{color:#9ba8bd;font-size:15px;margin:0 0 28px}
 .usage{display:flex;justify-content:space-between;align-items:center;padding:13px 15px;margin-bottom:15px;background:#111a2b;border:1px solid #263653;border-radius:9px;font-size:13px;color:#aab4c7}
 .usage strong{color:#9db2ff}
-.upload-box{background:#111a2b;border:1px solid #263653;border-radius:12px;padding:28px}
-.upload-box h3{margin:0 0 7px;font-size:17px}
-.small{color:#8996ad;font-size:13px}
+.upload-box,.panel{background:#111a2b;border:1px solid #263653;border-radius:12px;padding:25px;margin-bottom:17px}
+.upload-box h3,.panel h3{margin:0 0 7px;font-size:17px}
+.small{color:#8996ad;font-size:13px;line-height:1.6}
 input[type=file]{display:none}
 .upload-label{display:inline-block;background:#718cff;color:#081020;padding:12px 18px;border-radius:7px;margin:12px 0;font-size:14px}
 #preview{display:none;max-width:100%;max-height:300px;margin:20px auto 10px;border-radius:8px}
@@ -35,13 +33,9 @@ input[type=file]{display:none}
 #captchaTitle{font-size:14px;margin:0 0 8px}
 #captchaText{font-size:12px;color:#9ba8bd;line-height:1.5;margin:0 0 14px}
 #captchaWidget{min-height:65px;display:flex;justify-content:center;align-items:center}
-#contactSection{margin-top:24px;padding-top:20px;border-top:1px solid #263653}
-#contactTitle{font-size:14px;margin:0 0 8px}
-#contactText{font-size:13px;color:#9ba8bd;line-height:1.5}
-#contactButton{background:#182744;color:#c5d2f2;border:1px solid #3a4f79;border-radius:7px;padding:11px 15px;font-size:13px}
-#contactButton:disabled{opacity:.6}
-#contactResult{display:none;margin-top:12px;font-size:13px;overflow-wrap:anywhere}
-#contactEmail{color:#9db2ff;text-decoration:none}
+#creditInput{width:100%;padding:13px;background:#080f1d;color:white;border:1px solid #34466d;border-radius:7px;font-size:14px;margin:12px 0}
+#creditInput:focus{outline:2px solid #718cff}
+#creditBalance{display:none;margin-top:12px;padding:12px;background:#172b35;border:1px solid #315d58;border-radius:8px;color:#a9e3ce;font-size:13px}
 #result{display:none;margin-top:20px;padding:20px;text-align:center;background:#182238;border:1px solid #34466d;border-radius:9px}
 #resultTitle{font-size:18px;margin:0 0 10px}
 #resultScore{font-size:38px;font-weight:800;color:#9db2ff}
@@ -57,17 +51,36 @@ input[type=file]{display:none}
 #technical{margin-top:18px;text-align:left;border-top:1px solid #34466d;padding-top:14px}
 #technical summary{color:#9db2ff;font-size:13px;font-weight:700;cursor:pointer}
 #technical p{color:#aab4c7;font-size:13px;line-height:1.7;margin:12px 0 0}
-footer{text-align:center;padding:22px 15px;color:#77849b;font-size:12px;border-top:1px solid #202a3c}
+.package-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.package{background:#18243a;border:1px solid #34466d;border-radius:9px;padding:16px;text-align:left}
+.package strong{display:block;color:#e5eaff;font-size:19px;margin-bottom:5px}
+.package p{color:#9ba8bd;font-size:12px;line-height:1.5;margin:5px 0 13px}
+.package button{width:100%;background:#718cff;color:#081020;border:0;border-radius:7px;padding:11px;font-size:13px}
+.donation-grid{display:flex;gap:10px;margin-top:15px}
+.donation-grid button{flex:1;background:#182744;color:#c5d2f2;border:1px solid #3a4f79;border-radius:7px;padding:12px 8px}
+#paymentMessage{display:none;margin-top:15px;padding:13px;border-radius:8px;background:#172b35;color:#a9e3ce;font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+#purchasedCode{display:block;margin:10px 0;padding:12px;background:#080f1d;border:1px solid #34466d;border-radius:7px;color:#b9c7ff;font-family:monospace;font-size:14px;overflow-wrap:anywhere}
+#copyCode{background:#718cff;color:#081020;border:0;border-radius:7px;padding:10px 13px;margin-top:7px}
+#contactSection{margin-top:15px;padding-top:20px;border-top:1px solid #263653}
+#contactTitle{font-size:14px;margin:0 0 8px}
+#contactText{font-size:13px;color:#9ba8bd;line-height:1.5}
+#contactButton{background:#182744;color:#c5d2f2;border:1px solid #3a4f79;border-radius:7px;padding:11px 15px;font-size:13px}
+#contactButton:disabled{opacity:.6}
+#contactResult{display:none;margin-top:12px;font-size:13px;overflow-wrap:anywhere}
+#contactEmail{color:#9db2ff;text-decoration:none}
+footer{text-align:center;padding:25px 15px;color:#77849b;font-size:12px;border-top:1px solid #202a3c;margin-top:45px}
+footer p{line-height:1.6}
 @media(max-width:600px){
  header{padding:18px 5%}
- main{margin:45px auto}
- .upload-box{padding:22px}
+ main{margin:40px auto}
+ .upload-box,.panel{padding:20px}
+ .package-grid{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
+
 <header>
-  <div class="logo">Detector <span>AI</span></div>
   <button id="language" type="button">Română</button>
 </header>
 
@@ -90,8 +103,12 @@ footer{text-align:center;padding:22px 15px;color:#77849b;font-size:12px;border-t
     <img id="preview" alt="Image preview">
     <p id="fileName"></p>
 
+    <label for="creditInput" id="creditLabel" class="small">Have a paid credit code? Enter it here (optional).</label>
+    <input id="creditInput" type="text" maxlength="100" autocomplete="off" placeholder="DAI-XXXX-XXXX-XXXX-XXXX-XXXXXXXX">
+
     <button id="analyze" type="button" disabled>Analyze image</button>
     <p id="message" aria-live="polite">Select an image to begin.</p>
+    <div id="creditBalance" aria-live="polite"></div>
 
     <section id="captchaBox" aria-live="polite">
       <h3 id="captchaTitle">Security verification</h3>
@@ -103,9 +120,7 @@ footer{text-align:center;padding:22px 15px;color:#77849b;font-size:12px;border-t
       <h3 id="resultTitle"></h3>
       <div id="resultScore"></div>
       <div class="score-label" id="scoreLabel">AI-likelihood score</div>
-      <div class="score-track">
-        <div id="scoreBar"></div>
-      </div>
+      <div class="score-track"><div id="scoreBar"></div></div>
       <div class="score-scale">
         <span id="scaleLeft">Lower</span>
         <span id="scaleRight">Higher</span>
@@ -114,18 +129,9 @@ footer{text-align:center;padding:22px 15px;color:#77849b;font-size:12px;border-t
 
       <div class="score-guide">
         <h4 id="guideTitle">Understanding the score</h4>
-        <div class="guide-row">
-          <span>0–29%</span>
-          <span id="guideRealText">Likely authentic</span>
-        </div>
-        <div class="guide-row">
-          <span>30–69%</span>
-          <span id="guideUncertainText">Inconclusive</span>
-        </div>
-        <div class="guide-row">
-          <span>70–100%</span>
-          <span id="guideAIText">Likely AI-generated</span>
-        </div>
+        <div class="guide-row"><span>0–29%</span><span id="guideRealText">Likely authentic</span></div>
+        <div class="guide-row"><span>30–69%</span><span id="guideUncertainText">Inconclusive</span></div>
+        <div class="guide-row"><span>70–100%</span><span id="guideAIText">Likely AI-generated</span></div>
       </div>
 
       <details id="technical">
@@ -143,9 +149,38 @@ footer{text-align:center;padding:22px 15px;color:#77849b;font-size:12px;border-t
       </div>
     </section>
   </section>
+
+  <section class="panel" id="creditsSection">
+    <h3 id="creditsTitle">Need more image checks?</h3>
+    <p class="small" id="creditsDescription">Purchase extra checks. No account or registration required. Save your code after checkout.</p>
+
+    <div class="package-grid">
+      <div class="package">
+        <strong id="smallPackagePrice">€2.49</strong>
+        <p id="smallPackageText">10 additional image checks</p>
+        <button type="button" id="buySmall">Buy 10 checks</button>
+      </div>
+      <div class="package">
+        <strong id="largePackagePrice">€4.99</strong>
+        <p id="largePackageText">25 additional image checks</p>
+        <button type="button" id="buyLarge">Buy 25 checks</button>
+      </div>
+    </div>
+
+    <div id="paymentMessage" aria-live="polite"></div>
+  </section>
 </main>
 
-<footer id="footer">Detector AI · Results are estimates, not guarantees.</footer>
+<footer>
+  <p id="footer">Detector AI · Results are estimates, not guarantees.</p>
+  <p id="donateText">Support this project</p>
+  <div class="donation-grid">
+    <button type="button" data-donation="3">Donate €3</button>
+    <button type="button" data-donation="5">Donate €5</button>
+    <button type="button" data-donation="10">Donate €10</button>
+  </div>
+  <p id="footerNote">Thank you for supporting Detector AI.</p>
+</footer>
 
 <script>
 const input=document.getElementById("imageInput");
@@ -161,6 +196,9 @@ const captchaWidget=document.getElementById("captchaWidget");
 const contactButton=document.getElementById("contactButton");
 const contactResult=document.getElementById("contactResult");
 const contactEmail=document.getElementById("contactEmail");
+const creditInput=document.getElementById("creditInput");
+const creditBalance=document.getElementById("creditBalance");
+const paymentMessage=document.getElementById("paymentMessage");
 
 const SITE_KEY="0x4AAAAAAHIMTPr6oB6V32cn";
 
@@ -172,10 +210,9 @@ let remainingChecks=null;
 let isAnalyzing=false;
 let captchaWidgetId=null;
 let captchaPromise=null;
-let captchaResolve=null;
-let captchaReject=null;
 let turnstileLoading=null;
 let contactBusy=false;
+let checkoutBusy=false;
 
 const translations={
 en:{
@@ -183,7 +220,7 @@ heading:'AI Image <span>Detector</span>',
 subtitle:"Check whether an image may have been generated by AI.",
 usage:"Free checks today",
 available:n=>`${n} available`,
-none:"No checks left today",
+none:"No free checks left today",
 loading:"Loading...",
 upload:"Upload an image",
 uploadText:"JPG, PNG or WEBP · Maximum 10 MB",
@@ -196,7 +233,7 @@ success:"Analysis complete.",
 invalid:"Choose a JPG, PNG or WEBP image.",
 large:"Image exceeds 10 MB.",
 error:"Analysis failed. Please try again.",
-limit:"You've used your two free checks today. Try again tomorrow.",
+limit:"You've used your two free checks today. Enter a paid credit code or try again tomorrow.",
 usageError:"Could not load daily checks. Refresh the page to try again.",
 ai:"Likely AI-generated",
 real:"Likely authentic",
@@ -225,14 +262,37 @@ contactText:"Need to get in touch with Detector AI?",
 contactButton:"Reveal contact email",
 contactWait:"Checking verification...",
 contactError:"Could not retrieve the contact address. Please try again.",
-footer:"Detector AI · Results are estimates, not guarantees."
+creditLabel:"Have a paid credit code? Enter it here (optional).",
+creditPlaceholder:"Enter your credit code",
+creditsTitle:"Need more image checks?",
+creditsDescription:"Purchase extra checks. No account or registration required. Save your code after checkout.",
+smallPackageText:"10 additional image checks",
+largePackageText:"25 additional image checks",
+buySmall:"Buy 10 checks",
+buyLarge:"Buy 25 checks",
+buying:"Opening secure checkout...",
+paymentError:"Could not start checkout. Please try again.",
+paidSuccess:"Payment confirmed! Your credit code is:",
+copy:"Copy code",
+copied:"Code copied. Save it somewhere safe.",
+claimPending:"Payment confirmed. Your code is being prepared. Please wait a moment and refresh this page.",
+claimError:"Could not retrieve your credit code. Keep your Stripe confirmation link and contact us if this continues.",
+donationSuccess:"Thank you for supporting Detector AI!",
+paymentCancelled:"Payment cancelled. No charge was made.",
+creditBalance:n=>`Paid credits remaining: ${n}`,
+creditInvalid:"This credit code is invalid or has no credits remaining.",
+creditSuccess:n=>`Analysis complete. You have ${n} paid credits remaining.`,
+footer:"Detector AI · Results are estimates, not guarantees.",
+donateText:"Support this project",
+footerNote:"Thank you for supporting Detector AI.",
+donate:n=>`Donate €${n}`
 },
 ro:{
 heading:'Detector de <span>imagini AI</span>',
 subtitle:"Verifică dacă o imagine ar putea fi generată de AI.",
 usage:"Verificări gratuite astăzi",
 available:n=>`${n} disponibile`,
-none:"Nu mai ai verificări astăzi",
+none:"Nu mai ai verificări gratuite astăzi",
 loading:"Se încarcă...",
 upload:"Încarcă o imagine",
 uploadText:"JPG, PNG sau WEBP · Maximum 10 MB",
@@ -245,7 +305,7 @@ success:"Analiză finalizată.",
 invalid:"Alege o imagine JPG, PNG sau WEBP.",
 large:"Imaginea depășește 10 MB.",
 error:"Analiza a eșuat. Încearcă din nou.",
-limit:"Ai folosit cele două verificări gratuite de astăzi. Încearcă mâine.",
+limit:"Ai folosit cele două verificări gratuite de astăzi. Introdu un cod plătit sau încearcă mâine.",
 usageError:"Nu s-au putut încărca verificările zilnice. Reîncarcă pagina și încearcă din nou.",
 ai:"Probabil generată de AI",
 real:"Probabil autentică",
@@ -274,7 +334,30 @@ contactText:"Dorești să contactezi Detector AI?",
 contactButton:"Afișează adresa de e-mail",
 contactWait:"Se verifică...",
 contactError:"Adresa de contact nu a putut fi afișată. Încearcă din nou.",
-footer:"Detector AI · Rezultatele sunt estimări, nu certitudini."
+creditLabel:"Ai un cod de credit? Introdu-l aici (opțional).",
+creditPlaceholder:"Introdu codul de credit",
+creditsTitle:"Ai nevoie de mai multe verificări?",
+creditsDescription:"Cumpără verificări suplimentare. Nu este necesar un cont. Păstrează codul primit după plată.",
+smallPackageText:"10 verificări suplimentare",
+largePackageText:"25 de verificări suplimentare",
+buySmall:"Cumpără 10 verificări",
+buyLarge:"Cumpără 25 de verificări",
+buying:"Se deschide pagina securizată de plată...",
+paymentError:"Plata nu a putut fi inițiată. Încearcă din nou.",
+paidSuccess:"Plată confirmată! Codul tău de credit este:",
+copy:"Copiază codul",
+copied:"Cod copiat. Păstrează-l într-un loc sigur.",
+claimPending:"Plata a fost confirmată. Codul este pregătit. Așteaptă puțin și reîncarcă pagina.",
+claimError:"Codul nu a putut fi recuperat. Păstrează linkul de confirmare Stripe și contactează-ne dacă problema continuă.",
+donationSuccess:"Îți mulțumim că susții Detector AI!",
+paymentCancelled:"Plata a fost anulată. Nu ai fost taxat.",
+creditBalance:n=>`Credite plătite rămase: ${n}`,
+creditInvalid:"Codul este invalid sau nu mai are credite.",
+creditSuccess:n=>`Analiză finalizată. Ai ${n} credite plătite rămase.`,
+footer:"Detector AI · Rezultatele sunt estimări, nu certitudini.",
+donateText:"Susține acest proiect",
+footerNote:"Îți mulțumim că susții Detector AI!",
+donate:n=>`Donează ${n} €`
 }
 };
 
@@ -284,7 +367,7 @@ function updateRemaining(count){
   if(typeof count!=="number"||!Number.isInteger(count)||count<0||count>2)return false;
   remainingChecks=count;
   remainingDisplay.textContent=count===0?t().none:t().available(count);
-  analyze.disabled=!selectedFile||count===0||isAnalyzing;
+  analyze.disabled=!selectedFile||isAnalyzing;
   return true;
 }
 
@@ -310,13 +393,9 @@ function renderResult(score){
   let technicalText=t().technicalUncertain;
 
   if(score>=0.70){
-    title=t().ai;
-    description=t().aiDescription;
-    technicalText=t().technicalAI;
+    title=t().ai;description=t().aiDescription;technicalText=t().technicalAI;
   }else if(score<=0.29){
-    title=t().real;
-    description=t().realDescription;
-    technicalText=t().technicalReal;
+    title=t().real;description=t().realDescription;technicalText=t().technicalReal;
   }
 
   const percentage=Math.round(score*100);
@@ -353,12 +432,23 @@ function setLanguage(language){
   document.getElementById("contactTitle").textContent=text.contactTitle;
   document.getElementById("contactText").textContent=text.contactText;
   contactButton.textContent=text.contactButton;
+  document.getElementById("creditLabel").textContent=text.creditLabel;
+  creditInput.placeholder=text.creditPlaceholder;
+  document.getElementById("creditsTitle").textContent=text.creditsTitle;
+  document.getElementById("creditsDescription").textContent=text.creditsDescription;
+  document.getElementById("smallPackageText").textContent=text.smallPackageText;
+  document.getElementById("largePackageText").textContent=text.largePackageText;
+  document.getElementById("buySmall").textContent=text.buySmall;
+  document.getElementById("buyLarge").textContent=text.buyLarge;
+  document.getElementById("donateText").textContent=text.donateText;
+  document.getElementById("footerNote").textContent=text.footerNote;
+  document.querySelectorAll("[data-donation]").forEach(button=>{
+    button.textContent=text.donate(button.dataset.donation);
+  });
   languageButton.textContent=language==="en"?"Română":"English";
   analyze.textContent=isAnalyzing?text.analyzing:text.analyze;
-
   if(remainingChecks!==null)updateRemaining(remainingChecks);
   else remainingDisplay.textContent=text.loading;
-
   if(!selectedFile)message.textContent=text.select;
   if(lastScore!==null)renderResult(lastScore);
 }
@@ -367,11 +457,9 @@ languageButton.addEventListener("click",()=>{
   setLanguage(currentLanguage==="en"?"ro":"en");
 });
 
-// Load Turnstile only when a visitor needs verification.
 function loadTurnstile(){
   if(window.turnstile)return Promise.resolve();
   if(turnstileLoading)return turnstileLoading;
-
   turnstileLoading=new Promise((resolve,reject)=>{
     const script=document.createElement("script");
     script.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
@@ -381,95 +469,75 @@ function loadTurnstile(){
     script.onerror=()=>reject(new Error(t().captchaUnavailable));
     document.head.appendChild(script);
   });
-
   return turnstileLoading;
 }
 
 async function checkCaptchaSession(){
   const response=await fetch("/api/verify-captcha",{
-    method:"GET",
-    credentials:"same-origin",
-    cache:"no-store"
+    method:"GET",credentials:"same-origin",cache:"no-store"
   });
-
   if(!response.ok)throw new Error(t().captchaUnavailable);
-
   const data=await response.json();
   return data.success===true&&data.verified===true;
 }
 
-function hideCaptcha(){
-  captchaBox.style.display="none";
-}
+function hideCaptcha(){captchaBox.style.display="none";}
 
 async function ensureCaptcha(){
-  // Check the server-side cookie; never trust browser storage.
   if(await checkCaptchaSession())return true;
-
   if(captchaPromise)return captchaPromise;
 
   captchaBox.style.display="block";
   document.getElementById("captchaText").textContent=t().captchaText;
 
   captchaPromise=new Promise(async(resolve,reject)=>{
-    captchaResolve=resolve;
-    captchaReject=reject;
+    let settled=false;
+    const finish=(error)=>{
+      if(settled)return;
+      settled=true;
+      if(error)reject(error);
+      else resolve(true);
+    };
 
     try{
       await loadTurnstile();
-
       if(captchaWidgetId!==null){
         window.turnstile.remove(captchaWidgetId);
         captchaWidgetId=null;
       }
-
       captchaWidget.innerHTML="";
-
       captchaWidgetId=window.turnstile.render(captchaWidget,{
         sitekey:SITE_KEY,
         theme:"dark",
         callback:async(token)=>{
           try{
             document.getElementById("captchaText").textContent=t().captchaWait;
-
             const response=await fetch("/api/verify-captcha",{
               method:"POST",
               credentials:"same-origin",
               headers:{"Content-Type":"application/json"},
               body:JSON.stringify({token})
             });
-
             const data=await response.json();
-
-            if(!response.ok||!data.success){
-              throw new Error(data.error||t().captchaError);
-            }
-
+            if(!response.ok||!data.success)throw new Error(data.error||t().captchaError);
             hideCaptcha();
-            captchaResolve(true);
-          }catch(error){
-            captchaReject(error);
-          }
+            finish();
+          }catch(error){finish(error);}
         },
         "expired-callback":()=>{
           document.getElementById("captchaText").textContent=t().captchaError;
+          finish(new Error(t().captchaError));
         },
         "error-callback":()=>{
           document.getElementById("captchaText").textContent=t().captchaError;
+          finish(new Error(t().captchaError));
         }
       });
-    }catch(error){
-      captchaReject(error);
-    }
+    }catch(error){finish(error);}
   });
 
-  try{
-    return await captchaPromise;
-  }finally{
-    captchaPromise=null;
-    captchaResolve=null;
-    captchaReject=null;
-  }
+  try{return await captchaPromise;}
+  finally{captchaPromise=null;}
 }
 
 input.addEventListener("change",()=>{
@@ -477,65 +545,55 @@ input.addEventListener("change",()=>{
   if(!file)return;
 
   if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
-    input.value="";
-    selectedFile=null;
-    preview.style.display="none";
-    fileName.textContent="";
+    input.value="";selectedFile=null;preview.style.display="none";fileName.textContent="";
     if(remainingChecks!==null)updateRemaining(remainingChecks);
-    message.textContent=t().invalid;
-    resultBox.style.display="none";
-    return;
+    message.textContent=t().invalid;resultBox.style.display="none";return;
   }
 
   if(file.size>10*1024*1024){
-    input.value="";
-    selectedFile=null;
-    preview.style.display="none";
-    fileName.textContent="";
+    input.value="";selectedFile=null;preview.style.display="none";fileName.textContent="";
     if(remainingChecks!==null)updateRemaining(remainingChecks);
-    message.textContent=t().large;
-    resultBox.style.display="none";
-    return;
+    message.textContent=t().large;resultBox.style.display="none";return;
   }
 
   if(previewUrl)URL.revokeObjectURL(previewUrl);
-  selectedFile=file;
-  lastScore=null;
-  resultBox.style.display="none";
+  selectedFile=file;lastScore=null;resultBox.style.display="none";
   previewUrl=URL.createObjectURL(file);
-  preview.src=previewUrl;
-  preview.style.display="block";
+  preview.src=previewUrl;preview.style.display="block";
   fileName.textContent=file.name;
   message.textContent=t().select;
   analyze.textContent=t().analyze;
-
-  if(remainingChecks!==null)updateRemaining(remainingChecks);
+  analyze.disabled=false;
 });
 
 analyze.addEventListener("click",async()=>{
-  if(!selectedFile||analyze.disabled)return;
+  if(!selectedFile||isAnalyzing)return;
 
+  const paidCode=creditInput.value.trim();
   isAnalyzing=true;
   analyze.disabled=true;
   analyze.textContent=t().analyzing;
   message.textContent=t().captchaWait;
   resultBox.style.display="none";
+  creditBalance.style.display="none";
   lastScore=null;
 
   try{
     await ensureCaptcha();
-
     message.textContent=t().waiting;
 
     const formData=new FormData();
     formData.append("image",selectedFile);
 
-    const response=await fetch("/api/detect",{
-      method:"POST",
-      credentials:"same-origin",
-      body:formData
-    });
+    let endpoint="/api/detect";
+    if(paidCode){
+      endpoint="/api/redeem";
+      formData.append("code",paidCode);
+    }
 
+    const response=await fetch(endpoint,{
+      method:"POST",credentials:"same-origin",body:formData
+    });
     const data=await response.json();
 
     if(response.status===403&&data.captcha_required){
@@ -544,19 +602,23 @@ analyze.addEventListener("click",async()=>{
 
     if(response.status===429){
       updateRemaining(0);
-      message.textContent=t().limit;
-      return;
+      if(!paidCode)throw new Error(t().limit);
     }
 
     if(!response.ok||!data.success||
        typeof data.ai_generated!=="number"||
        data.ai_generated<0||data.ai_generated>1){
+      if(paidCode&&response.status===403)throw new Error(t().creditInvalid);
       throw new Error(data.error||t().error);
     }
 
     lastScore=data.ai_generated;
-
-    if(typeof data.remaining_checks==="number"){
+    if(paidCode){
+      if(typeof data.remaining_credits==="number"){
+        creditBalance.textContent=t().creditSuccess(data.remaining_credits);
+        creditBalance.style.display="block";
+      }
+    }else if(typeof data.remaining_checks==="number"){
       updateRemaining(data.remaining_checks);
     }else{
       await refreshRemainingChecks();
@@ -570,42 +632,140 @@ analyze.addEventListener("click",async()=>{
   }finally{
     isAnalyzing=false;
     analyze.textContent=t().analyze;
-    if(remainingChecks!==null)updateRemaining(remainingChecks);
-    else analyze.disabled=true;
+    if(remainingChecks!==null)analyze.disabled=!selectedFile;
+    else analyze.disabled=!selectedFile;
   }
 });
+
+async function startCheckout(type,extra={}){
+  if(checkoutBusy)return;
+  checkoutBusy=true;
+  paymentMessage.style.display="block";
+  paymentMessage.textContent=t().buying;
+
+  try{
+    const response=await fetch("/api/create-checkout",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      credentials:"same-origin",
+      body:JSON.stringify({type,...extra})
+    });
+    const data=await response.json();
+    if(!response.ok||!data.success||typeof data.checkout_url!=="string"){
+      throw new Error(data.error||t().paymentError);
+    }
+    window.location.assign(data.checkout_url);
+  }catch(error){
+    paymentMessage.textContent=error.message||t().paymentError;
+    checkoutBusy=false;
+  }
+}
+
+document.getElementById("buySmall").addEventListener("click",()=>{
+  startCheckout("credits",{package:"small"});
+});
+document.getElementById("buyLarge").addEventListener("click",()=>{
+  startCheckout("credits",{package:"large"});
+});
+document.querySelectorAll("[data-donation]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    startCheckout("donation",{amount:button.dataset.donation});
+  });
+});
+
+async function claimPurchasedCredits(sessionId){
+  paymentMessage.style.display="block";
+  paymentMessage.textContent=t().buying;
+
+  try{
+    const response=await fetch("/api/claim-credit",{
+      method:"POST",
+      credentials:"same-origin",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({session_id:sessionId})
+    });
+    const data=await response.json();
+
+    if(response.status===202&&data.pending){
+      paymentMessage.textContent=t().claimPending;
+      return;
+    }
+    if(!response.ok||!data.success||typeof data.code!=="string"){
+      throw new Error(data.error||t().claimError);
+    }
+
+    paymentMessage.textContent="";
+    const heading=document.createElement("strong");
+    heading.textContent=t().paidSuccess;
+    const code=document.createElement("code");
+    code.id="purchasedCode";
+    code.textContent=data.code;
+    const balance=document.createElement("p");
+    balance.textContent=t().creditBalance(data.remaining_credits);
+    const copy=document.createElement("button");
+    copy.id="copyCode";
+    copy.textContent=t().copy;
+    copy.type="button";
+    copy.addEventListener("click",async()=>{
+      try{
+        await navigator.clipboard.writeText(data.code);
+        copy.textContent=t().copied;
+      }catch{
+        copy.textContent=data.code;
+      }
+    });
+    paymentMessage.append(heading,code,balance,copy);
+    paymentMessage.style.display="block";
+  }catch(error){
+    paymentMessage.textContent=error.message||t().claimError;
+  }
+}
+
+function handlePaymentReturn(){
+  const params=new URLSearchParams(window.location.search);
+  const status=params.get("payment");
+  const sessionId=params.get("session_id");
+
+  if(status==="success"&&sessionId){
+    claimPurchasedCredits(sessionId);
+  }else if(status==="success"){
+    paymentMessage.textContent=t().donationSuccess;
+    paymentMessage.style.display="block";
+  }else if(status==="cancelled"){
+    paymentMessage.textContent=t().paymentCancelled;
+    paymentMessage.style.display="block";
+  }
+
+  if(status){
+    const cleanUrl=window.location.origin+window.location.pathname;
+    window.history.replaceState({},"",cleanUrl);
+  }
+}
 
 // Contact address is requested only after CAPTCHA verification.
 contactButton.addEventListener("click",async()=>{
   if(contactBusy)return;
-
   contactBusy=true;
   contactButton.disabled=true;
   contactButton.textContent=t().contactWait;
 
   try{
     await ensureCaptcha();
-
     const response=await fetch("/api/contact-email",{
       method:"POST",
       credentials:"same-origin",
       cache:"no-store"
     });
-
     const data=await response.json();
-
     if(!response.ok||!data.success||typeof data.email!=="string"){
       throw new Error(data.error||t().contactError);
     }
-
     contactEmail.textContent=data.email;
     contactEmail.href="mailto:"+data.email;
     contactResult.style.display="block";
     contactButton.style.display="none";
-
   }catch(error){
-    document.getElementById("contactText").textContent=
-      error.message||t().contactError;
+    document.getElementById("contactText").textContent=error.message||t().contactError;
   }finally{
     contactBusy=false;
     contactButton.disabled=false;
@@ -617,7 +777,9 @@ window.addEventListener("beforeunload",()=>{
   if(previewUrl)URL.revokeObjectURL(previewUrl);
 });
 
+setLanguage("en");
 refreshRemainingChecks();
+handlePaymentReturn();
 </script>
 </body>
 </html>
