@@ -67,9 +67,9 @@ footer p{line-height:1.6}
 .donation-grid button{background:transparent;color:#8996ad;border:1px solid #29364d;border-radius:6px;padding:7px 13px;font-size:11px;font-weight:600;transition:background .2s,border-color .2s,color .2s}
 .donation-grid button:hover{background:#182238;border-color:#536991;color:#dce4f4}
 #footerNote{font-size:11px;color:#65728a;margin:12px 0 0}
-#contactArea{margin:17px auto 0}
-#contactButton{background:transparent;color:#77849b;border:0;padding:6px 10px;font-size:11px;font-weight:500}
-#contactButton:hover{color:#b9c7e2;text-decoration:underline}
+#contactArea{margin:17px auto 0;display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}
+#contactButton,#privacyLink{background:transparent;color:#77849b;border:0;padding:6px 10px;font-size:11px;font-weight:500;text-decoration:none}
+#contactButton:hover,#privacyLink:hover{color:#b9c7e2;text-decoration:underline}
 #contactButton:disabled{opacity:.6}
 #contactResult{display:none;margin-top:8px;font-size:12px;overflow-wrap:anywhere}
 #contactEmail{color:#9db2ff;text-decoration:none}
@@ -161,6 +161,8 @@ footer p{line-height:1.6}
 
   <div id="contactArea">
     <button id="contactButton" type="button">Contact</button>
+    <span aria-hidden="true">·</span>
+    <a id="privacyLink" href="/privacy.html">Privacy policy</a>
     <div id="contactResult" aria-live="polite">
       <a id="contactEmail" href="#"></a>
     </div>
