@@ -32,7 +32,10 @@ input[type=file]{display:none}
 #result{display:none;margin-top:20px;padding:20px;text-align:center;background:#182238;border:1px solid #34466d;border-radius:9px}
 #resultTitle{font-size:18px;margin:0 0 10px}
 #resultScore{font-size:38px;font-weight:800;color:#9db2ff}
-#resultDescription{color:#9ba8bd;font-size:13px;line-height:1.5}
+#resultDescription{color:#c0cadb;font-size:14px;line-height:1.6}
+#technical{margin-top:18px;text-align:left;border-top:1px solid #34466d;padding-top:14px}
+#technical summary{color:#9db2ff;font-size:13px;font-weight:700;cursor:pointer}
+#technical p{color:#aab4c7;font-size:13px;line-height:1.7;margin:12px 0 0}
 footer{text-align:center;padding:22px 15px;color:#77849b;font-size:12px;border-top:1px solid #202a3c}
 @media(max-width:600px){header{padding:18px 5%}main{margin:45px auto}.upload-box{padding:22px}}
 </style>
@@ -62,6 +65,10 @@ footer{text-align:center;padding:22px 15px;color:#77849b;font-size:12px;border-t
       <h3 id="resultTitle"></h3>
       <div id="resultScore"></div>
       <p id="resultDescription"></p>
+      <details id="technical">
+        <summary id="technicalTitle">How does the detector decide?</summary>
+        <p id="technicalDescription"></p>
+      </details>
     </section>
   </section>
 </main>
@@ -75,6 +82,7 @@ const analyze=document.getElementById("analyze");
 const resultBox=document.getElementById("result");
 const languageButton=document.getElementById("language");
 const remainingDisplay=document.getElementById("remaining");
+const technical=document.getElementById("technical");
 let currentLanguage="en";
 let previewUrl=null;
 let selectedFile=null;
@@ -105,7 +113,13 @@ usageError:"Could not load daily checks.",
 ai:"Likely AI-generated",
 real:"Likely authentic",
 uncertain:"Inconclusive",
-description:"Estimated AI-generation probability. This result is not proof.",
+aiDescription:"This image has patterns that are commonly found in AI-generated images. The detector considers it more likely to have been created using AI.",
+realDescription:"This image looks more consistent with a real photograph or traditionally created image than with AI-generated content. This does not guarantee that it is authentic.",
+uncertainDescription:"The detector couldn't reach a clear conclusion. The image may have features associated with both real and AI-generated content.",
+technicalTitle:"How does the detector decide?",
+technicalAI:"The detector uses a machine-learning model trained to recognise patterns in AI-generated images. It analyses visual and statistical characteristics and compares them with patterns learned from real and AI-generated images. This score is an estimate, not proof. The tool does not identify the exact AI model or specific features responsible for the result.",
+technicalReal:"The detector found fewer patterns associated with AI-generated images. However, compression, editing, filters and other image changes can affect the result. A low score does not prove that an image is genuine.",
+technicalUncertain:"Some images are difficult to classify. Editing, compression, unusual image quality, or a mixture of real and AI-generated elements can make the result less clear. The model's score falls between our result thresholds.",
 footer:"Detector AI · Results are estimates, not guarantees."
 },
 ro:{
@@ -131,7 +145,13 @@ usageError:"Nu s-au putut încărca verificările zilnice.",
 ai:"Probabil generată de AI",
 real:"Probabil autentică",
 uncertain:"Rezultat neconcludent",
-description:"Probabilitatea estimată ca imaginea să fie generată de AI. Nu este o dovadă.",
+aiDescription:"Imaginea prezintă tipare întâlnite frecvent în imaginile generate de AI. Detectorul consideră că este mai probabil să fi fost creată cu ajutorul AI.",
+realDescription:"Imaginea seamănă mai mult cu o fotografie reală sau cu o imagine creată prin metode tradiționale decât cu una generată de AI. Acest rezultat nu garantează autenticitatea.",
+uncertainDescription:"Detectorul nu a putut ajunge la o concluzie clară. Imaginea poate avea caracteristici întâlnite atât în imaginile reale, cât și în cele generate de AI.",
+technicalTitle:"Cum ajunge detectorul la acest rezultat?",
+technicalAI:"Detectorul folosește un model de învățare automată antrenat să recunoască tipare din imaginile generate de AI. Analizează caracteristici vizuale și statistice și le compară cu tiparele învățate din imagini reale și generate artificial. Scorul este o estimare, nu o dovadă. Instrumentul nu identifică modelul AI exact sau caracteristicile specifice care au determinat rezultatul.",
+technicalReal:"Detectorul a găsit mai puține tipare asociate imaginilor generate de AI. Totuși, comprimarea, editarea, filtrele și alte modificări pot influența rezultatul. Un scor mic nu dovedește că imaginea este autentică.",
+technicalUncertain:"Unele imagini sunt greu de clasificat. Editarea, comprimarea, calitatea neobișnuită sau combinarea elementelor reale cu cele generate de AI pot face rezultatul neclar. Scorul modelului se află între pragurile noastre de clasificare.",
 footer:"Detector AI · Rezultatele sunt estimări, nu certitudini."
 }
 };
@@ -146,13 +166,9 @@ function updateRemaining(count){
 async function refreshRemainingChecks(){
   remainingDisplay.textContent=t().loading;
   try{
-    const response=await fetch("/api/detect",{
-      method:"GET",
-      cache:"no-store"
-    });
+    const response=await fetch("/api/detect",{method:"GET",cache:"no-store"});
     const data=await response.json();
-    if(!response.ok||!data.success||
-       !updateRemaining(data.remaining_checks)){
+    if(!response.ok||!data.success||!updateRemaining(data.remaining_checks)){
       throw new Error("Usage request failed");
     }
   }catch(error){
@@ -162,11 +178,23 @@ async function refreshRemainingChecks(){
 }
 function renderResult(score){
   let title=t().uncertain;
-  if(score>=0.70)title=t().ai;
-  else if(score<=0.29)title=t().real;
+  let description=t().uncertainDescription;
+  let technicalText=t().technicalUncertain;
+  if(score>=0.70){
+    title=t().ai;
+    description=t().aiDescription;
+    technicalText=t().technicalAI;
+  }else if(score<=0.29){
+    title=t().real;
+    description=t().realDescription;
+    technicalText=t().technicalReal;
+  }
   document.getElementById("resultTitle").textContent=title;
   document.getElementById("resultScore").textContent=Math.round(score*100)+"%";
-  document.getElementById("resultDescription").textContent=t().description;
+  document.getElementById("resultDescription").textContent=description;
+  document.getElementById("technicalTitle").textContent=t().technicalTitle;
+  document.getElementById("technicalDescription").textContent=technicalText;
+  technical.open=false;
   resultBox.style.display="block";
 }
 function setLanguage(language){
